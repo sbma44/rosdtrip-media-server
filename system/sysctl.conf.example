@@ -1,0 +1,43 @@
+# /etc/sysctl.d/99-roadtrip.conf — optional kernel tuning for the media server.
+#
+# Install:
+#   sudo cp system/sysctl.conf.example /etc/sysctl.d/99-roadtrip.conf
+#   sudo sysctl --system
+#
+# These settings improve LAN streaming throughput on a Raspberry Pi 4.
+# They are conservative and safe for a dedicated media server.
+
+# ── TCP/UDP buffer sizes ──────────────────────────────────────────────────────
+# Default socket receive buffer (bytes)
+net.core.rmem_default = 262144
+# Maximum socket receive buffer (bytes)
+net.core.rmem_max = 16777216
+# Default socket send buffer (bytes)
+net.core.wmem_default = 262144
+# Maximum socket send buffer (bytes)
+net.core.wmem_max = 16777216
+
+# TCP auto-tuning receive buffer: min / default / max
+net.ipv4.tcp_rmem = 4096 262144 16777216
+# TCP auto-tuning send buffer: min / default / max
+net.ipv4.tcp_wmem = 4096 65536 16777216
+
+# ── Backlog / connection handling ─────────────────────────────────────────────
+# Maximum number of incoming connections queued before the application accepts
+net.core.somaxconn = 1024
+# Maximum number of packets queued at the NIC before the kernel starts dropping
+net.core.netdev_max_backlog = 5000
+
+# ── Filesystem / virtual memory ───────────────────────────────────────────────
+# Reduce VM swappiness (prefer RAM over swap; Pi 4 has 4-8 GB RAM)
+vm.swappiness = 10
+# Dirty ratio: flush to disk when dirty pages exceed this % of total RAM
+vm.dirty_ratio = 15
+# Background dirty ratio: background flush threshold
+vm.dirty_background_ratio = 5
+
+# ── IPv6 (optional: disable if not needed) ───────────────────────────────────
+# Uncomment the lines below to disable IPv6 system-wide.
+# This is optional and purely cosmetic for a LAN-only deployment.
+# net.ipv6.conf.all.disable_ipv6 = 1
+# net.ipv6.conf.default.disable_ipv6 = 1

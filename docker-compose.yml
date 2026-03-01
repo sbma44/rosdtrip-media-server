@@ -1,0 +1,52 @@
+services:
+  plex:
+    image: plexinc/pms-docker:latest
+    container_name: plex
+    network_mode: host
+    environment:
+      - TZ=${TZ:-America/Chicago}
+      # Uncomment and set PLEX_CLAIM for initial server claim only.
+      # Obtain a token at https://www.plex.tv/claim (expires in 4 min).
+      # Remove or comment out after first successful start.
+      # - PLEX_CLAIM=claim-xxxxxxxxxxxxxxxxxxxx
+      - PLEX_UID=${PUID:-1000}
+      - PLEX_GID=${PGID:-1000}
+    volumes:
+      - ${APPDATA_PATH:-/mnt/roadtrip/appdata/plex}:/config
+      - ${MEDIA_PATH:-/mnt/roadtrip/media}:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:32400/identity"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # -----------------------------------------------------------------------
+  # Option B: Containerized Samba (disabled by default).
+  # Remove the "profiles" key to enable, or run:
+  #   docker compose --profile samba up -d
+  #
+  # If you use host-based Samba (Option A, recommended) leave this as-is.
+  # -----------------------------------------------------------------------
+  samba:
+    image: dperson/samba:latest
+    container_name: samba
+    profiles:
+      - samba
+    network_mode: host
+    environment:
+      - TZ=${TZ:-America/Chicago}
+      # Format: username;password
+      - USER=${SAMBA_USER:-media};${SAMBA_PASS:-changeme}
+      # Share definition: name;path;browseable;read-only;valid-users
+      - SHARE=Media;/mnt/media;yes;no;media
+      - SHARE2=Staging;/mnt/staging;yes;no;media
+      - USERID=${PUID:-1000}
+      - GROUPID=${PGID:-1000}
+    volumes:
+      - ${MEDIA_PATH:-/mnt/roadtrip/media}:/mnt/media
+      - ${STAGING_PATH:-/mnt/roadtrip/staging}:/mnt/staging
+    restart: unless-stopped
+    # NOTE: Plex and Samba must share the same PUID/PGID so that files
+    # created by Samba are readable by the Plex process and vice-versa.

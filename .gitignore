@@ -1,0 +1,11 @@
+# Environment — never commit credentials
+.env
+
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
+# Editor
+.vscode/
+*.swp
+*~

@@ -1,0 +1,24 @@
+# /etc/fstab — example additions for the Roadtrip Media Server
+#
+# DO NOT copy this file blindly. Replace the UUID with the actual UUID of your
+# SSD (printed by scripts/mount_ssd.sh, or run: sudo blkid /dev/sda).
+#
+# The existing lines (SD card / boot partitions) should remain untouched.
+
+# ── USB SSD ───────────────────────────────────────────────────────────────────
+# UUID=<replace-with-your-uuid>  /mnt/roadtrip  ext4  defaults,noatime,nofail  0  2
+#
+# Options explained:
+#   defaults   — rw, suid, dev, exec, auto, nouser, async
+#   noatime    — skip writing access times; improves SSD longevity/performance
+#   nofail     — boot succeeds even if the SSD is absent (safe for reflashing)
+#   0          — do not dump (fsck field 1)
+#   2          — fsck order: check after root filesystem (field 2)
+#
+# Example (replace UUID with yours):
+UUID=a1b2c3d4-e5f6-7890-abcd-ef1234567890  /mnt/roadtrip  ext4  defaults,noatime,nofail  0  2
+
+# After editing fstab, verify without rebooting:
+#   sudo systemctl daemon-reload
+#   sudo mount -a
+#   mountpoint /mnt/roadtrip  # should print: /mnt/roadtrip is a mountpoint
